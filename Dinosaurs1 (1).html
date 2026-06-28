@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Мир Динозавров</title>
+    <link href="https://cdn.jsdelivr.net/fontsource/fonts/orbitron@latest/latin-700.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/fontsource/fonts/orbitron@latest/latin-900.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/fontsource/fonts/roboto@latest/latin-400.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/fontsource/fonts/roboto@latest/latin-300.min.css" rel="stylesheet">
+    <style>
+        * { 
+            margin: 0; 
+            padding: 0; 
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 50%, #16213e 100%);
+            color: #e0e0e0;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .container { 
+            max-width: 1400px; 
+            margin: 0 auto; 
+            padding: 20px; 
+        }
+
+        header {
+            text-align: center;
+            padding: 40px 20px;
+            background: linear-gradient(180deg, rgba(255,107,53,0.1) 0%, transparent 100%);
+            border-bottom: 2px solid rgba(255,107,53,0.3);
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: clamp(2rem, 5vw, 4rem);
+            font-weight: 900;
+            background: linear-gradient(135deg, #ff6b35 0%, #f7931e 50%, #ffd700 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 15px;
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes glow {
+            from { filter: drop-shadow(0 0 20px rgba(255,107,53,0.3)); }
+            to { filter: drop-shadow(0 0 30px rgba(255,107,53,0.6)); }
+        }
+
+        .subtitle {
+            font-size: clamp(1rem, 2vw, 1.3rem);
+            color: #b0b0b0;
+            font-weight: 300;
+            letter-spacing: 2px;
+        }
+
+        .dinosaur-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 25px;
+            margin-bottom: 50px;
+        }
+
+        .dino-card {
+            background: linear-gradient(145deg, rgba(30,30,50,0.8) 0%, rgba(20,20,40,0.9) 100%);
+            border-radius: 20px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid rgba(255,107,53,0.2);
+            box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+            position: relative;
+        }
+
+        .dino-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,107,53,0.1), transparent);
+            transition: left 0.5s;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .dino-card:hover::before { left: 100%; }
+
+        .dino-card:hover {
+            transform: translateY(-8px);
+            border-color: rgba(255,107,53,0.6);
+            box-shadow: 0 15px 50px rgba(255,107,53,0.3);
+        }
+
+        .dino-card:active {
+            transform: translateY(-4px) scale(0.98);
+        }
+
+        .dino-image {
+            width: 100%;
+            height: 320px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(180deg, #1a1a2e 0%, #0a0a15 100%);
+            position: relative;
+            overflow: hidden;
+            padding: 15px;
+        }
+
+        .dino-image img {
+            max-width: 100%;
+            max-height: 100%;
+            width: auto;
+            height: auto;
+            object-fit: contain;
+            transition: transform 0.4s ease;
+            display: block;
+        }
+
+        .dino-card:hover .dino-image img {
+            transform: scale(1.05);
+        }
+
+        .dino-info {
+            padding: 20px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .dino-name {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: #ff6b35;
+            margin-bottom: 8px;
+            line-height: 1.2;
+        }
+
+        .dino-latin {
+            font-style: italic;
+            color: #888;
+            font-size: 0.9rem;
+            margin-bottom: 12px;
+        }
+
+        .dino-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .meta-tag {
+            background: rgba(255,107,53,0.2);
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            color: #ffd700;
+            border: 1px solid rgba(255,107,53,0.3);
+            white-space: nowrap;
+        }
+
+        .dino-diet {
+            font-size: 0.9rem;
+            color: #b0b0b0;
+            line-height: 1.5;
+        }
+
+        /* Модальное окно */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.95);
+            overflow-y: auto;
+            animation: fadeIn 0.3s;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal-content {
+            background: linear-gradient(145deg, #1a1a2e 0%, #16213e 100%);
+            margin: 30px auto;
+            max-width: 900px;
+            border-radius: 25px;
+            overflow: hidden;
+            border: 3px solid rgba(255,107,53,0.4);
+            box-shadow: 0 0 50px rgba(255,107,53,0.3);
+            animation: slideUp 0.4s;
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .modal-header { 
+            position: relative;
+            background: linear-gradient(135deg, #2a2a4a 0%, #1a1a2e 100%);
+        }
+
+        .modal-image {
+            width: 100%;
+            height: 450px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            background: linear-gradient(180deg, #1a1a2e 0%, #0a0a15 100%);
+            padding: 20px;
+        }
+
+        .modal-image img {
+            max-width: 100%;
+            max-height: 100%;
+            width: auto;
+            height: auto;
+            object-fit: contain;
+            display: block;
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: rgba(0,0,0,0.8);
+            color: white;
+            border: 2px solid rgba(255,107,53,0.5);
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+        }
+
+        .close-btn:hover {
+            background: rgba(255,107,53,0.8);
+            transform: rotate(90deg);
+        }
+
+        .close-btn:active {
+            transform: rotate(90deg) scale(0.9);
+        }
+
+        .modal-body { 
+            padding: 30px; 
+        }
+
+        .modal-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: clamp(1.8rem, 4vw, 2.5rem);
+            color: #ff6b35;
+            margin-bottom: 10px;
+            line-height: 1.2;
+        }
+
+        .modal-latin {
+            font-style: italic;
+            color: #888;
+            font-size: clamp(1rem, 2vw, 1.2rem);
+            margin-bottom: 25px;
+        }
+
+        .info-section { 
+            margin-bottom: 25px; 
+        }
+
+        .info-label {
+            font-family: 'Orbitron', sans-serif;
+            font-size: clamp(1rem, 2vw, 1.1rem);
+            color: #ffd700;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .info-text {
+            font-size: clamp(0.95rem, 1.5vw, 1.05rem);
+            line-height: 1.8;
+            color: #d0d0d0;
+            padding-left: 25px;
+        }
+
+        .facts-list { 
+            list-style: none; 
+            padding-left: 25px; 
+        }
+
+        .facts-list li {
+            padding: 8px 0;
+            padding-left: 30px;
+            position: relative;
+            color: #d0d0d0;
+            font-size: clamp(0.95rem, 1.5vw, 1.05rem);
+            line-height: 1.6;
+        }
+
+        .facts-list li::before {
+            content: '🦕';
+            position: absolute;
+            left: 0;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            background: rgba(255,107,53,0.1);
+            padding: 15px;
+            border-radius: 15px;
+            border: 1px solid rgba(255,107,53,0.3);
+            text-align: center;
+        }
+
+        .stat-label {
+            font-size: 0.85rem;
+            color: #888;
+            margin-bottom: 8px;
+        }
+
+        .stat-value {
+            font-family: 'Orbitron', sans-serif;
+            font-size: clamp(0.9rem, 1.5vw, 1.1rem);
+            color: #ff6b35;
+            font-weight: 700;
+        }
+
+        footer {
+            text-align: center;
+            padding: 30px 20px;
+            background: rgba(0,0,0,0.5);
+            border-top: 2px solid rgba(255,107,53,0.3);
+            margin-top: 50px;
+        }
+
+        footer p { 
+            color: #888; 
+            font-size: 0.85rem; 
+            margin: 5px 0; 
+        }
+
+        /* Мобильная адаптация */
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+
+            header {
+                padding: 30px 15px;
+                margin-bottom: 20px;
+            }
+
+            .dinosaur-grid {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+
+            .dino-image {
+                height: 280px;
+            }
+
+            .dino-info {
+                padding: 15px;
+            }
+
+            .modal-content {
+                margin: 0;
+                border-radius: 0;
+                min-height: 100vh;
+            }
+
+            .modal-image {
+                height: 320px;
+            }
+
+            .modal-body {
+                padding: 20px 15px;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .info-text, .facts-list li {
+                padding-left: 0;
+            }
+
+            .facts-list li::before {
+                position: static;
+                display: inline-block;
+                margin-right: 10px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .dino-image {
+                height: 240px;
+            }
+
+            .dino-name {
+                font-size: 1.2rem;
+            }
+
+            .meta-tag {
+                font-size: 0.75rem;
+                padding: 4px 8px;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Оптимизация для touch-устройств */
+        @media (hover: none) {
+            .dino-card:hover {
+                transform: none;
+            }
+
+            .dino-card:active {
+                transform: scale(0.98);
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>🦕 МИР ДИНОЗАВРОВ 🦖</h1>
+        <p class="subtitle">Путешествие в эпоху гигантов</p>
+    </header>
+
+    <div class="container">
+        <div class="dinosaur-grid" id="dinoGrid"></div>
+    </div>
+
+    <div id="dinoModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div id="modalImage" class="modal-image"></div>
+                <button class="close-btn" onclick="closeModal()">✕</button>
+            </div>
+            <div class="modal-body">
+                <h2 id="modalTitle" class="modal-title"></h2>
+                <p id="modalLatin" class="modal-latin"></p>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-label">Период</div>
+                        <div id="modalPeriod" class="stat-value"></div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Эра</div>
+                        <div id="modalEra" class="stat-value"></div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Место обитания</div>
+                        <div id="modalLocation" class="stat-value"></div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Размер</div>
+                        <div id="modalSize" class="stat-value"></div>
+                    </div>
+                </div>
+                <div class="info-section">
+                    <h3 class="info-label">🎨 Как выглядел</h3>
+                    <p id="modalAppearance" class="info-text"></p>
+                </div>
+                <div class="info-section">
+                    <h3 class="info-label">🍽️ Что ел</h3>
+                    <p id="modalDiet" class="info-text"></p>
+                </div>
+                <div class="info-section">
+                    <h3 class="info-label">💀 Как вымер</h3>
+                    <p id="modalDeath" class="info-text"></p>
+                </div>
+                <div class="info-section">
+                    <h3 class="info-label">⭐ Интересные факты</h3>
+                    <ul id="modalFacts" class="facts-list"></ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>🦕 Все данные основаны на современных палеонтологических исследованиях 🦖</p>
+        <p>Создано с любовью к науке | 2026</p>
+    </footer>
+
+    <script>
+        // Реалистичные изображения динозавров
+        const dinoImages = {
+            trex: "https://image.qwenlm.ai/public_source/43e24174-dde5-43a6-89de-5b4d6c7a8f50/1164771e2-eb1a-498e-bd45-c07c62bdfd1b.png",
+            triceratops: "https://image.qwenlm.ai/public_source/43e24174-dde5-43a6-89de-5b4d6c7a8f50/193d4a59a-9c7b-4031-9a96-f46edfa39960.png",
+            velociraptor: "https://image.qwenlm.ai/public_source/43e24174-dde5-43a6-89de-5b4d6c7a8f50/1727644c9-2099-4ced-b799-380ebd5bdd07.png",
+            stegosaurus: "https://image.qwenlm.ai/public_source/43e24174-dde5-43a6-89de-5b4d6c7a8f50/118cfde93-89e0-4e40-9fe4-c94a570fdf6e.png",
+            brontosaurus: "https://image.qwenlm.ai/public_source/43e24174-dde5-43a6-89de-5b4d6c7a8f50/18331adb0-6a2e-48ce-ba5d-c98ea18b1d0a.png",
+            diplodocus: "https://image.qwenlm.ai/public_source/43e24174-dde5-43a6-89de-5b4d6c7a8f50/1befff166-d85b-48df-97e8-b0f984c4a643.png",
+            spinosaurus: "https://image.qwenlm.ai/public_source/43e24174-dde5-43a6-89de-5b4d6c7a8f50/1f05cb946-9ffa-4f59-9ee4-550f72760c68.png",
+            ankylosaurus: "https://image.qwenlm.ai/public_source/43e24174-dde5-43a6-89de-5b4d6c7a8f50/191a2a674-e1db-419c-89b8-69356edd152a.png",
+            parasaurolophus: "https://image.qwenlm.ai/public_source/43e24174-dde5-43a6-89de-5b4d6c7a8f50/17fa4c23e-9f1f-4ebd-967e-9ab1a0f09c58.png",
+            allosaurus: "https://image.qwenlm.ai/public_source/43e24174-dde5-43a6-89de-5b4d6c7a8f50/1e4ea15b5-076a-430c-a8e2-3757f63eba33.png"
+        };
+
+        // Данные о динозаврах
+        const dinosaurs = [
+            {
+                id: 1,
+                name: "Тираннозавр Рекс",
+                latin_name: "Tyrannosaurus rex",
+                period: "68-66 млн лет назад",
+                era: "Меловой период",
+                location: "Северная Америка",
+                diet: "Хищник",
+                size: "12-13 метров, до 9 тонн",
+                appearance: "Массивный хищник с огромной головой, мощными челюстями с 60 зубами длиной до 30 см, крошечными передними лапами с двумя пальцами и мощными задними ногами. Кожа покрыта чешуёй, возможно имел перья в молодости.",
+                food: "Трицератопсы, эдмонтозавры, молодые завроподы. Укус силой до 35 000 ньютонов позволял дробить кости.",
+                death: "Вымер около 66 миллионов лет назад в результате мел-палеогенового вымирания, вызванного падением астероида Chicxulub на полуострове Юкатан. Катастрофа привела к изменению климата, пожарам и цунами.",
+                image: dinoImages.trex,
+                facts: [
+                    "Имел лучшее обоняние среди всех динозавров",
+                    "Мог развивать скорость до 27 км/ч",
+                    "Укус силой до 35 000 ньютонов"
+                ]
+            },
+            {
+                id: 2,
+                name: "Трицератопс",
+                latin_name: "Triceratops horridus",
+                period: "68-66 млн лет назад",
+                era: "Меловой период",
+                location: "Северная Америка",
+                diet: "Травоядный",
+                size: "9 метров, до 12 тонн",
+                appearance: "Крупный динозавр с массивным костяным воротником (фризом) и тремя рогами: двумя длинными над глазами (до 1 метра) и одним коротким на носу. Мощное тело на четырёх ногах, клюв как у попугая для срезания растений.",
+                food: "Папоротники, цикаты, пальмы, низкорослые растения. Жевал пищу с помощью 800 зубов, расположенных в несколько рядов.",
+                death: "Вымер вместе с тираннозавром 66 миллионов лет назад при мел-палеогеновом вымирании. Был одним из последних динозавров до катастрофы.",
+                image: dinoImages.triceratops,
+                facts: [
+                    "Воротник мог использоваться для терморегуляции",
+                    "Жевал пищу с помощью 800 зубов",
+                    "Жил в стадах для защиты от хищников"
+                ]
+            },
+            {
+                id: 3,
+                name: "Велоцираптор",
+                latin_name: "Velociraptor mongoliensis",
+                period: "75-71 млн лет назад",
+                era: "Меловой период",
+                location: "Монголия, Китай",
+                diet: "Хищник",
+                size: "2 метра, 15-20 кг",
+                appearance: "Небольшой хищник размером с индейку, покрытый перьями. Имел длинный хвост для баланса, мощные задние ноги с серповидным когтем на втором пальце (до 6,5 см) для охоты. Узкая морда с 26-28 зубами.",
+                food: "Мелкие млекопитающие, ящерицы, другие динозавры. Охотился группами, используя серповидные когти для удержания добычи.",
+                death: "Вымер около 71 миллиона лет назад, до массового вымирания. Причины неясны — возможно изменение климата или конкуренция с другими хищниками.",
+                image: dinoImages.velociraptor,
+                facts: [
+                    "Был покрыт перьями, как птица",
+                    "Серповидный коготь использовался для удержания добычи",
+                    "Вопреки фильмам, был размером с индейку, а не с человека"
+                ]
+            },
+            {
+                id: 4,
+                name: "Стегозавр",
+                latin_name: "Stegosaurus stenops",
+                period: "155-150 млн лет назад",
+                era: "Юрский период",
+                location: "Северная Америка",
+                diet: "Травоядный",
+                size: "9 метров, до 5 тонн",
+                appearance: "Узнаваемый динозавр с двумя рядами костяных пластин вдоль спины (до 17 штук) и четырьмя шипами на хвосте (thagomizer). Маленькая голова, массивное тело, передние ноги короче задних.",
+                food: "Низкорослые растения, папоротники, мхи, хвощи. Глотал камни (гастролиты) для переваривания пищи в желудке.",
+                death: "Вымер около 150 миллионов лет назад в конце юрского периода. Причины — изменение климата и конкуренция с более развитыми травоядными.",
+                image: dinoImages.stegosaurus,
+                facts: [
+                    "Мозг был размером с грецкий орех",
+                    "Пластины на спине могли менять цвет для привлечения партнёров",
+                    "Хвостовые шипы могли пробить череп хищника"
+                ]
+            },
+            {
+                id: 5,
+                name: "Бронтозавр",
+                latin_name: "Brontosaurus excelsus",
+                period: "155-150 млн лет назад",
+                era: "Юрский период",
+                location: "Северная Америка",
+                diet: "Травоядный",
+                size: "22 метра, до 15 тонн",
+                appearance: "Огромный длинношеий динозавр с массивным телом, длинной шеей и хвостом. Четыре толстые ноги как колонны. Небольшая голова с зубами-колышками для срывания растительности. Кожа с костяными узелками.",
+                food: "Хвоя, папоротники, саговники. Съедал до 200 кг растительности в день. Мог поднимать шею вертикально для питания с высоких деревьев.",
+                death: "Вымер около 150 миллионов лет назад в конце юрского периода. Изменение климата и исчезновение привычной растительности привели к вымиранию.",
+                image: dinoImages.brontosaurus,
+                facts: [
+                    "Долгое время считался синонимом апатозавра",
+                    "Мог поднимать шею вертикально для питания",
+                    "Хвост использовал как кнут против хищников"
+                ]
+            },
+            {
+                id: 6,
+                name: "Диплодок",
+                latin_name: "Diplodocus longus",
+                period: "154-152 млн лет назад",
+                era: "Юрский период",
+                location: "Северная Америка",
+                diet: "Травоядный",
+                size: "26-35 метров, до 15 тонн",
+                appearance: "Один из самых длинных динозавров. Очень длинная шея (до 8 метров) и хвост (до 14 метров) как кнут. Небольшая голова, стройное тело на четырёх ногах. Хвост заканчивался тонким кончиком.",
+                food: "Папоротники, хвощи, хвойные растения. Глотал камни (гастролиты) для переваривания пищи. Мог объедать деревья на высоте до 11 метров.",
+                death: "Вымер около 152 миллионов лет назад в конце юрского периода. Причины — климатические изменения и конкуренция.",
+                image: dinoImages.diplodocus,
+                facts: [
+                    "Один из самых длинных известных динозавров",
+                    "Хвост мог создавать звуковой удар как кнут",
+                    "Глотал камни (гастролиты) для переваривания пищи"
+                ]
+            },
+            {
+                id: 7,
+                name: "Спинозавр",
+                latin_name: "Spinosaurus aegyptiacus",
+                period: "99-93 млн лет назад",
+                era: "Меловой период",
+                location: "Северная Африка",
+                diet: "Хищник, рыбоядный",
+                size: "15-18 метров, до 20 тонн",
+                appearance: "Крупнейший хищный динозавр. Характерный высокий парус на спине (до 1,8 метра) из удлинённых позвонков. Длинная узкая морда как у крокодила, конические зубы для ловли рыбы. Возможно, имел перепонки на ногах.",
+                food: "Крупная рыба (онкопристы, скаты), мелкие динозавры, птерозавры. Вёл полуводный образ жизни, охотясь в реках и прибрежных водах.",
+                death: "Вымер около 93 миллионов лет назад, задолго до массового вымирания. Причины — изменение климата, высыхание рек и конкуренция с другими хищниками.",
+                image: dinoImages.spinosaurus,
+                facts: [
+                    "Крупнейший хищный динозавр",
+                    "Вёл полуводный образ жизни",
+                    "Парус мог использоваться для терморегуляции или демонстрации"
+                ]
+            },
+            {
+                id: 8,
+                name: "Анкилозавр",
+                latin_name: "Ankylosaurus magniventris",
+                period: "68-66 млн лет назад",
+                era: "Меловой период",
+                location: "Северная Америка",
+                diet: "Травоядный",
+                size: "6-8 метров, до 8 тонн",
+                appearance: "Тяжёлобронированный динозавр, покрытый костяными пластинами (остеодермами) и шипами. Массивный хвост заканчивался костяной булавой. Низкое широкое тело, короткая шея, небольшая голова.",
+                food: "Низкорослые растения, папоротники, плоды. Имел слабые зубы, поэтому глотал камни для переваривания пищи в желудке.",
+                death: "Вымер 66 миллионов лет назад при мел-палеогеновом вымирании. Был одним из последних бронированных динозавров.",
+                image: dinoImages.ankylosaurus,
+                facts: [
+                    "Хвостовая булава могла сломать ногу тираннозавру",
+                    "Броня покрывала даже веки",
+                    "Имел отличное обоняние"
+                ]
+            },
+            {
+                id: 9,
+                name: "Парасавролоф",
+                latin_name: "Parasaurolophus walkeri",
+                period: "76-73 млн лет назад",
+                era: "Меловой период",
+                location: "Северная Америка",
+                diet: "Травоядный",
+                size: "10 метров, до 2,5 тонн",
+                appearance: "Утконосый динозавр с длинным изогнутым гребнем на голове (до 1,8 метра), который был полым и соединялся с носовыми проходами. Мог издавать громкие звуки. Ходил на двух или четырёх ногах.",
+                food: "Папоротники, хвощи, листья хвойных, плоды. Мог объедать растительность на высоте до 4 метров благодаря способности ходить на задних ногах.",
+                death: "Вымер около 73 миллионов лет назад, до массового вымирания. Причины неясны — возможно изменение среды обитания.",
+                image: dinoImages.parasaurolophus,
+                facts: [
+                    "Гребень использовался как резонатор для звуков",
+                    "Мог издавать звуки на расстоянии нескольких километров",
+                    "Жил в больших стадах"
+                ]
+            },
+            {
+                id: 10,
+                name: "Аллозавр",
+                latin_name: "Allosaurus fragilis",
+                period: "155-150 млн лет назад",
+                era: "Юрский период",
+                location: "Северная Америка, Европа",
+                diet: "Хищник",
+                size: "8-12 метров, до 2,3 тонн",
+                appearance: "Крупный хищник юрского периода. Мощное тело, длинные задние ноги, короткие передние с тремя когтистыми пальцами. Зубы как ножи с зазубринами. Над глазами были небольшие рога.",
+                food: "Стегозавры, молодые завроподы (диплодоки, брахиозавры), другие травоядные динозавры. Возможно, охотился группами на крупных завроподов.",
+                death: "Вымер около 150 миллионов лет назад в конце юрского периода. Причины — климатические изменения и появление более крупных хищников.",
+                image: dinoImages.allosaurus,
+                facts: [
+                    "Был apex-хищником юрского периода",
+                    "Мог охотиться группами на крупных завроподов",
+                    "Найдено более 60 скелетов"
+                ]
+            }
+        ];
+
+        // Генерация карточек
+        function renderCards() {
+            const grid = document.getElementById('dinoGrid');
+            grid.innerHTML = '';
+            dinosaurs.forEach(dino => {
+                const card = document.createElement('div');
+                card.className = 'dino-card';
+                card.onclick = () => openModal(dino.id);
+                card.innerHTML = `
+                    <div class="dino-image">
+                        <img src="${dino.image}" alt="${dino.name}" loading="lazy">
+                    </div>
+                    <div class="dino-info">
+                        <h2 class="dino-name">${dino.name}</h2>
+                        <p class="dino-latin">${dino.latin_name}</p>
+                        <div class="dino-meta">
+                            <span class="meta-tag">📅 ${dino.period}</span>
+                            <span class="meta-tag">🌍 ${dino.location}</span>
+                        </div>
+                        <p class="dino-diet">
+                            <span>${dino.diet === 'Хищник' || dino.diet.includes('Хищник') ? '🥩' : '🌿'}</span>
+                            ${dino.diet} • ${dino.size}
+                        </p>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // Открытие модального окна
+        function openModal(id) {
+            const dino = dinosaurs.find(d => d.id === id);
+            if (!dino) return;
+
+            document.getElementById('modalImage').innerHTML = `<img src="${dino.image}" alt="${dino.name}">`;
+            document.getElementById('modalTitle').textContent = dino.name;
+            document.getElementById('modalLatin').textContent = dino.latin_name;
+            document.getElementById('modalPeriod').textContent = dino.period;
+            document.getElementById('modalEra').textContent = dino.era;
+            document.getElementById('modalLocation').textContent = dino.location;
+            document.getElementById('modalSize').textContent = dino.size;
+            document.getElementById('modalAppearance').textContent = dino.appearance;
+            document.getElementById('modalDiet').textContent = dino.food;
+            document.getElementById('modalDeath').textContent = dino.death;
+
+            const factsList = document.getElementById('modalFacts');
+            factsList.innerHTML = '';
+            dino.facts.forEach(fact => {
+                const li = document.createElement('li');
+                li.textContent = fact;
+                factsList.appendChild(li);
+            });
+
+            document.getElementById('dinoModal').style.display = 'block';
+            document.body.style.overflow = 'hidden';
+        }
+
+        // Закрытие модального окна
+        function closeModal() {
+            document.getElementById('dinoModal').style.display = 'none';
+            document.body.style.overflow = 'auto';
+        }
+
+        // Закрытие по клику вне окна
+        window.onclick = function(event) {
+            const modal = document.getElementById('dinoModal');
+            if (event.target === modal) closeModal();
+        };
+
+        // Закрытие по ESC
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape') closeModal();
+        });
+
+        // Инициализация
+        renderCards();
+    </script>
+</body>
+</html>
+
